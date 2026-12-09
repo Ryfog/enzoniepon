@@ -510,7 +510,26 @@
     });
   }
 
-  /* ---------- formulaire réservation (envoi direct via FormSubmit) ---------- */
+  /* ---------- envoi des formulaires via Web3Forms ----------
+     (FormSubmit répondait « Server Error » après 30 s le 9 déc 2026)
+     Clé publique : elle peut être dans le code, elle ne sert qu'à envoyer vers la boîte d'Enzo. */
+  const WEB3FORMS_CLE = '8f340801-4141-47f4-97cb-f7640cfa213e';
+  const envoyerFormulaire = async donnees => {
+    const ctrl = new AbortController();
+    const minuteur = setTimeout(() => ctrl.abort(), 15000);   // jamais plus de 15 s d'attente
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ access_key: WEB3FORMS_CLE, from_name: 'Site enzoniepon.fr', ...donnees }),
+        signal: ctrl.signal,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) throw new Error(json.message || 'échec');
+    } finally { clearTimeout(minuteur); }
+  };
+
+  /* ---------- formulaire réservation ---------- */
   $('#booking-form')?.addEventListener('submit', async e => {
     e.preventDefault();
     const v = id => $(id)?.value.trim() || '';
@@ -518,23 +537,22 @@
     const btn = $('#booking-form .btn-solid');
     btn.disabled = true;
     if (note) note.textContent = 'Envoi en cours…';
+    if ($('#booking-form .piege')?.checked) {   // case invisible cochée = robot : on fait semblant
+      if (note) note.textContent = 'Demande envoyée ✨ Je vous réponds sous 24 h !';
+      return;
+    }
     try {
-      const res = await fetch('https://formsubmit.co/ajax/enzo.nieponpro@gmail.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          _subject: 'Demande de séance — ' + v('#f-type'),
-          _template: 'table',
-          Nom: v('#f-nom'),
-          Email: v('#f-email'),
-          'Téléphone': v('#f-tel'),
-          'Type de séance': v('#f-type'),
-          Forfait: v('#f-forfait') || 'Pas encore choisi',
-          'Date souhaitée': v('#f-date'),
-          Message: v('#f-msg'),
-        }),
+      await envoyerFormulaire({
+        subject: 'Demande de séance — ' + v('#f-type'),
+        replyto: v('#f-email'),
+        Nom: v('#f-nom'),
+        Email: v('#f-email'),
+        'Téléphone': v('#f-tel'),
+        'Type de séance': v('#f-type'),
+        Forfait: v('#f-forfait') || 'Pas encore choisi',
+        'Date souhaitée': v('#f-date') ? new Date(v('#f-date') + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Pas encore fixée',
+        Message: v('#f-msg'),
       });
-      if (!res.ok) throw new Error();
       if (note) note.textContent = 'Demande envoyée ✨ Je vous réponds sous 24 h !';
       e.target.reset();
     } catch {
@@ -546,21 +564,23 @@
     btn.disabled = false;
   });
 
-  /* ---------- newsletter (envoi via FormSubmit) ---------- */
+  /* ---------- newsletter ---------- */
   $('#nl-form')?.addEventListener('submit', async e => {
     e.preventDefault();
     const inp = $('#nl-email');
     const email = inp.value.trim();
-    $('#nl-ok').textContent = 'Inscription…';
+    const ok = $('#nl-ok');
+    const btn = $('#nl-form button');
+    btn.disabled = true;
+    ok.textContent = 'Inscription…';
     try {
-      await fetch('https://formsubmit.co/ajax/enzo.nieponpro@gmail.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ _subject: 'Newsletter — nouvelle inscription', _template: 'table', Email: email }),
-      });
-    } catch {}
-    $('#nl-ok').textContent = `Merci ! ${email} est bien inscrit ♡`;
-    inp.value = '';
+      if (!$('#nl-form .piege')?.checked) await envoyerFormulaire({ subject: 'Newsletter — nouvelle inscription', replyto: email, Email: email });
+      ok.textContent = `Merci ! ${email} est bien inscrit ♡`;
+      inp.value = '';
+    } catch {
+      ok.innerHTML = 'Oups, l’inscription n’est pas passée. Réessayez ou écrivez-moi à <a href="mailto:enzo.nieponpro@gmail.com" style="color:inherit">enzo.nieponpro@gmail.com</a>.';
+    }
+    btn.disabled = false;
   });
 
   /* ---------- année copyright ---------- */

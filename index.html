@@ -600,6 +600,7 @@
           </select>
         </div>
         <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" placeholder="Parlez-moi de votre projet…"></textarea></div>
+        <input type="checkbox" name="botcheck" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <button class="btn btn-solid" type="submit">Envoyer ma demande
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
         </button>
@@ -614,6 +615,7 @@
     <p class="reveal">Mini-séances saisonnières, offres en avant-première et coulisses : une lettre par mois, jamais plus.</p>
     <form class="nl-form reveal" id="nl-form">
       <input id="nl-email" type="email" placeholder="Votre adresse email" required aria-label="Adresse email">
+      <input type="checkbox" name="botcheck" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <button class="btn btn-solid" type="submit">S'inscrire</button>
     </form>
     <p id="nl-ok" style="margin-top:16px; color:var(--gold);"></p>
@@ -693,7 +695,7 @@
   <!-- ==================== RETOUR EN HAUT ==================== -->
   <button class="to-top" aria-label="Retour en haut"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=9"></script>
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="vendor/SplitText.min.js" defer></script>
