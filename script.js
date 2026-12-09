@@ -543,7 +543,7 @@
     }
     try {
       await envoyerFormulaire({
-        subject: 'Demande de séance — ' + v('#f-type'),
+        subject: `Demande de séance — ${v('#f-type')} — ${v('#f-nom')}`,   // le nom dans l'objet : Gmail ne regroupe pas les clients dans une même conversation
         replyto: v('#f-email'),
         Nom: v('#f-nom'),
         Email: v('#f-email'),
